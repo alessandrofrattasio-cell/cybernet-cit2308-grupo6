@@ -26,6 +26,10 @@ class ClienteRepositoryMongo extends Repository {
         let documento = await Cliente.findById(id);
         return convertir(documento);
     }
+    async crear(datos) {
+        let documento = await Cliente.create(datos);
+        return convertir(documento);
+    }
 }
 
 module.exports = ClienteRepositoryMongo;
