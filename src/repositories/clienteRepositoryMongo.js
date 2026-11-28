@@ -30,6 +30,14 @@ class ClienteRepositoryMongo extends Repository {
         let documento = await Cliente.create(datos);
         return convertir(documento);
     }
+    async reemplazar(id, datos) {
+        let documento = await Cliente.findOneAndReplace({ _id: id }, datos, { new: true, runValidators: true });
+        return convertir(documento);
+    }
+    async actualizar(id, datos) {
+        let documento = await Cliente.findByIdAndUpdate(id, { $set: datos }, { new: true, runValidators: true });
+        return convertir(documento);
+    }    
 }
 
 module.exports = ClienteRepositoryMongo;
