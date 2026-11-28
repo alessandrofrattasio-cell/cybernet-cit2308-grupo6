@@ -1,0 +1,31 @@
+let Repository = require("./repository");
+let Cliente = require("../models/Cliente");
+
+function convertir(documento) {
+    if (documento === null) {
+        return null;
+    }
+    let objeto = documento.toObject();
+    objeto.id = objeto._id.toString();
+    objeto.usuarioId = objeto.usuarioId.toString();
+    delete objeto._id;
+    delete objeto.__v;
+    return objeto;
+}
+
+class ClienteRepositoryMongo extends Repository {
+    async listar(usuarioId) {
+        let documentos = await Cliente.find({ usuarioId: usuarioId });
+        let resultado = [];
+        for (let i = 0; i < documentos.length; i++) {
+            resultado.push(convertir(documentos[i]));
+        }
+        return resultado;
+    }
+    async obtener(id) {
+        let documento = await Cliente.findById(id);
+        return convertir(documento);
+    }
+}
+
+module.exports = ClienteRepositoryMongo;
