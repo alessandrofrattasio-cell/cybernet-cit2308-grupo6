@@ -1,0 +1,32 @@
+let Repository = require("./repository");
+let Sesion = require("../models/Sesion");
+
+function convertir(documento) {
+    if (documento === null) {
+        return null;
+    }
+    let objeto = documento.toObject();
+    objeto.id = objeto._id.toString();
+    objeto.clienteId = objeto.clienteId.toString();
+    objeto.usuarioId = objeto.usuarioId.toString();
+    delete objeto._id;
+    delete objeto.__v;
+    return objeto;
+}
+
+class SesionRepositoryMongo extends Repository {
+    async listar(usuarioId) {
+        let documentos = await Sesion.find({ usuarioId: usuarioId });
+        let resultado = [];
+        for (let i = 0; i < documentos.length; i++) {
+            resultado.push(convertir(documentos[i]));
+        }
+        return resultado;
+    }
+    async obtener(id) {
+        let documento = await Sesion.findById(id);
+        return convertir(documento);
+    }
+}
+
+module.exports = SesionRepositoryMongo;
