@@ -35,6 +35,18 @@ class SesionRepositoryMongo extends Repository {
         let documento = await Sesion.create(datos);
         return convertir(documento);
     }
+    async reemplazar(id, datos) {
+        let documento = await Sesion.findOneAndReplace({ _id: id }, datos, { new: true, runValidators: true });
+        return convertir(documento);
+    }
+    async actualizar(id, datos) {
+        let documento = await Sesion.findByIdAndUpdate(id, { $set: datos }, { new: true, runValidators: true });
+        return convertir(documento);
+    }
+    async eliminar(id) {
+        let documento = await Sesion.findByIdAndDelete(id);
+        return convertir(documento);
+    }
 }
 
 module.exports = SesionRepositoryMongo;
