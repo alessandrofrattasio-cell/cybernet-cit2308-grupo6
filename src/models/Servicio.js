@@ -16,6 +16,11 @@ const servicioSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1
+    },
+    usuarioId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Usuario",
+      required: true
     }
   },
   {
@@ -23,6 +28,9 @@ const servicioSchema = new mongoose.Schema(
     toJSON: {
       transform: (_doc, ret) => {
         ret.id = ret._id.toString();
+        if (ret.usuarioId) {
+          ret.usuarioId = ret.usuarioId.toString();
+        }
         delete ret._id;
         return ret;
       }
