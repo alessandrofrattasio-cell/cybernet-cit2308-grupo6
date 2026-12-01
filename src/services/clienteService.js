@@ -57,11 +57,29 @@ class ClienteService {
         }
         this.validarCampos(limpio);
     }
-        async crear(datos, usuarioId) {
+    async crear(datos, usuarioId) {
         let limpio = this.limpiar(datos);
         this.validarCompleto(limpio);
         limpio.usuarioId = usuarioId;
         return await this.repositorio.crear(limpio);
+    }
+    async reemplazar(id, datos, usuarioId) {
+        let existente = await this.repositorio.obtener(id);
+        this.verificarDueno(existente, usuarioId);
+        let limpio = this.limpiar(datos);
+        this.validarCompleto(limpio);
+        limpio.usuarioId = existente.usuarioId;
+        return await this.repositorio.reemplazar(id, limpio);
+    }
+    async actualizar(id, datos, usuarioId) {
+        let existente = await this.repositorio.obtener(id);
+        this.verificarDueno(existente, usuarioId);
+        let limpio = this.limpiar(datos);
+        if (limpio.nombre === undefined && limpio.rut === undefined && limpio.computador === undefined) {
+            throw new ErrorApp("Debes enviar al menos un campo para actualizar", 400);
+        }
+        this.validarCampos(limpio);
+        return await this.repositorio.actualizar(id, limpio);
     }
 }
 
