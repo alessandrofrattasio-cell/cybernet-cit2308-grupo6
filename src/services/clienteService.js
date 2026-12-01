@@ -57,6 +57,12 @@ class ClienteService {
         }
         this.validarCampos(limpio);
     }
+        async crear(datos, usuarioId) {
+        let limpio = this.limpiar(datos);
+        this.validarCompleto(limpio);
+        limpio.usuarioId = usuarioId;
+        return await this.repositorio.crear(limpio);
+    }
 }
 
 module.exports = ClienteService;
