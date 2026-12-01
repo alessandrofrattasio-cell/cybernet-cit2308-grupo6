@@ -81,6 +81,11 @@ class ClienteService {
         this.validarCampos(limpio);
         return await this.repositorio.actualizar(id, limpio);
     }
+    async eliminar(id, usuarioId) {
+        let existente = await this.repositorio.obtener(id);
+        this.verificarDueno(existente, usuarioId);
+        return await this.repositorio.eliminar(id);
+    }
 }
 
 module.exports = ClienteService;
