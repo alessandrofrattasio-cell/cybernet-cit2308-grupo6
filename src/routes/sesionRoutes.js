@@ -18,6 +18,14 @@ function crearRouterSesiones(servicio) {
             next(error);
         }
     });
+    router.post("/", async function (req, res, next) {
+        try {
+            let sesion = await servicio.crear(req.body, req.usuario.id);
+            res.status(201).location("/api/sesiones/" + sesion.id).json(sesion);
+        } catch (error) {
+            next(error);
+        }
+    });        
     return router;
 }
 
