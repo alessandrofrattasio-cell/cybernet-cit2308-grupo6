@@ -75,7 +75,12 @@ class SesionService {
         let horaFin = Date.now();
         let monto = this.calcularMonto(sesion.horaInicio, horaFin, sesion.tarifa);
         return await this.repositorio.actualizar(id, { estado: "finalizada", horaFin: horaFin, monto: monto });
-    }      
+    }  
+    async eliminar(id, usuarioId) {
+        let sesion = await this.repositorio.obtener(id);
+        this.verificarDueno(sesion, usuarioId);
+        return await this.repositorio.eliminar(id);
+    }        
 }
 
 module.exports = SesionService;
