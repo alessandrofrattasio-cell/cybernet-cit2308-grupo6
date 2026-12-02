@@ -26,6 +26,22 @@ function crearRouterClientes(servicio) {
             next(error);
         }
     });
+    router.put("/:id", async function (req, res, next) {
+        try {
+            let cliente = await servicio.reemplazar(req.params.id, req.body, req.usuario.id);
+            res.status(200).json(cliente);
+        } catch (error) {
+            next(error);
+        }
+    });
+    router.patch("/:id", async function (req, res, next) {
+        try {
+            let cliente = await servicio.actualizar(req.params.id, req.body, req.usuario.id);
+            res.status(200).json(cliente);
+        } catch (error) {
+            next(error);
+        }
+    });    
     return router;
 }
 
