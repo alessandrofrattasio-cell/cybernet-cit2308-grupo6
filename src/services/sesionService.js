@@ -29,6 +29,37 @@ class SesionService {
         }
         return Math.round(minutos * tarifa / 60);
     }    
+    async crear(datos, usuarioId) {
+        if (datos === undefined || datos === null || typeof datos !== "object") {
+            throw new ErrorApp("El cuerpo de la petición es obligatorio", 400);
+        }
+        if (typeof datos.clienteId !== "string" || datos.clienteId.trim() === "") {
+            throw new ErrorApp("Debes enviar el clienteId", 400);
+        }
+        let cliente = await this.clienteRepositorio.obtener(datos.clienteId.trim());
+        if (cliente === null) {
+            throw new ErrorApp("El cliente no existe", 404);
+        }
+        if (cliente.usuarioId !== String(usuarioId)) {
+            throw new ErrorApp("No tienes permiso para este cliente", 403);
+        }
+        let activa = await this.repositorio.buscarActivaPorComputador(cliente.computador);
+        if (activa !== null) {
+            throw new ErrorApp("El computador " + cliente.computador + " ya tiene una sesión activa", 409);
+        }
+        let sesion = {
+            clienteId: cliente.id,
+            clienteNombre: cliente.nombre,
+            computador: cliente.computador,
+            horaInicio: Date.now(),
+            horaFin: null,
+            tarifa: this.tarifaPorHora,
+            estado: "activa",
+            monto: 0,
+            usuarioId: usuarioId
+        };
+        return await this.repositorio.crear(sesion);
+    }
 }
 
 module.exports = SesionService;
