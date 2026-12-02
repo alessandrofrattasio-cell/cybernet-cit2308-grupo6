@@ -22,6 +22,13 @@ class SesionService {
         this.verificarDueno(sesion, usuarioId);
         return sesion;
     }
+    calcularMonto(horaInicio, horaFin, tarifa) {
+        let minutos = Math.ceil((horaFin - horaInicio) / 60000);
+        if (minutos < 0) {
+            minutos = 0;
+        }
+        return Math.round(minutos * tarifa / 60);
+    }    
 }
 
 module.exports = SesionService;
