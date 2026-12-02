@@ -1,6 +1,7 @@
 const express = require("express");
 const logger = require("./src/middleware/logger");
 const errorHandler = require("./src/middleware/errorHandler");
+const authRoutes = require("./src/routes/authRoutes");
 
 const app = express();
 
@@ -11,8 +12,10 @@ app.get("/api", (req, res) => {
   res.json({ message: "CyberNet API" });
 });
 
+app.use("/api/auth", authRoutes);
+
 app.use((req, res) => {
-  res.status(404).json({ error: "Recurso no encontrado" });
+  res.status(404).json({ error: "Ruta no encontrada" });
 });
 
 app.use(errorHandler);
