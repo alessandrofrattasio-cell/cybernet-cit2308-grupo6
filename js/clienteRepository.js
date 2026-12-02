@@ -72,4 +72,19 @@ class ApiClienteRepository extends Repository {
         let respuesta = await fetch(this.baseUrl, { method: "GET", headers: this.cabeceras() });
         return await this.responder(respuesta);
     }
+    
+    async crear(cliente) {
+        let respuesta = await fetch(this.baseUrl, { method: "POST", headers: this.cabeceras(), body: JSON.stringify(cliente) });
+        return await this.responder(respuesta);
+    }
+
+    async editar(cliente) {
+        let respuesta = await fetch(this.baseUrl + "/" + cliente.id, { method: "PUT", headers: this.cabeceras(), body: JSON.stringify(cliente) });
+        return await this.responder(respuesta);
+    }
+
+    async eliminar(id) {
+        let respuesta = await fetch(this.baseUrl + "/" + id, { method: "DELETE", headers: this.cabeceras() });
+        return await this.responder(respuesta)
+    }
 }
