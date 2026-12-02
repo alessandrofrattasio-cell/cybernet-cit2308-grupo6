@@ -5,6 +5,9 @@ let authMiddleware = require("./src/middleware/authMiddleware");
 let ClienteRepositoryMongo = require("./src/repositories/clienteRepositoryMongo");
 let ClienteService = require("./src/services/clienteService");
 let crearRouterClientes = require("./src/routes/clienteRoutes");
+let SesionRepositoryMongo = require("./src/repositories/sesionRepositoryMongo");
+let SesionService = require("./src/services/sesionService");
+let crearRouterSesiones = require("./src/routes/sesionRoutes");
 
 const app = express();
 
@@ -19,6 +22,9 @@ let clienteRepo = new ClienteRepositoryMongo();
 let clienteService = new ClienteService(clienteRepo);
 
 app.use("/api/clientes", authMiddleware, crearRouterClientes(clienteService));
+let sesionRepo = new SesionRepositoryMongo();
+let sesionService = new SesionService(sesionRepo, clienteRepo);
+app.use("/api/sesiones", authMiddleware, crearRouterSesiones(sesionService));
 app.use((req, res) => {
   res.status(404).json({ error: "Recurso no encontrado" });
 });
