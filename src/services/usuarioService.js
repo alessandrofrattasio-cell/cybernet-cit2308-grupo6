@@ -1,10 +1,9 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const ErrorApp = require("../errors/ErrorApp");
-const defaultUsuarioRepository = require("../repositories/usuarioRepository");
 
 class UsuarioService {
-  constructor(usuarioRepository = defaultUsuarioRepository) {
+  constructor(usuarioRepository) {
     this.usuarioRepository = usuarioRepository;
   }
 
