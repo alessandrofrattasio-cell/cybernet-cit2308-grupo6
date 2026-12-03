@@ -1,8 +1,4 @@
-function crearError(mensaje, status) {
-  const error = new Error(mensaje);
-  error.status = status;
-  return error;
-}
+const ErrorApp = require("../errors/ErrorApp");
 
 function parsearFechaObjetivo(fechaTexto) {
   if (!fechaTexto) {
@@ -11,7 +7,7 @@ function parsearFechaObjetivo(fechaTexto) {
 
   const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fechaTexto).trim());
   if (!coincidencia) {
-    throw crearError("Formato de fecha inválido. Usa YYYY-MM-DD", 400);
+    throw new ErrorApp("Formato de fecha inválido. Usa YYYY-MM-DD", 400);
   }
 
   const anio = Number(coincidencia[1]);
@@ -24,7 +20,7 @@ function parsearFechaObjetivo(fechaTexto) {
     fecha.getMonth() !== mes - 1 ||
     fecha.getDate() !== dia
   ) {
-    throw crearError("La fecha indicada no existe", 400);
+    throw new ErrorApp("La fecha indicada no existe", 400);
   }
 
   return fecha;
@@ -37,7 +33,7 @@ class ResumenService {
 
   async obtenerResumenDiario(usuarioId, fechaTexto) {
     if (!usuarioId) {
-      throw crearError("Usuario no autenticado", 401);
+      throw new ErrorApp("Usuario no autenticado", 401);
     }
 
     const fechaObjetivo = parsearFechaObjetivo(fechaTexto).toDateString();
