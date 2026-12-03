@@ -7,7 +7,7 @@ document.addEventListener("alpine:init", () => {
     }
     
     if (typeof LocalStorageClienteRepository !== "undefined") {
-        let repositorioClientes = new LocalStorageClienteRepository();
+        let repositorioClientes = new ApiClienteRepository();
         let servicioClientes = new ClienteService(repositorioClientes);
         Alpine.data("formularioCliente", function () {
             return formularioClienteController(servicioClientes);
@@ -18,7 +18,7 @@ document.addEventListener("alpine:init", () => {
     }
 
     if (typeof LocalStorageSesionRepository !== "undefined") {
-        let repositorioSesiones = new LocalStorageSesionRepository();
+        let repositorioSesiones = new ApiSesionRepository();
         let servicioSesiones = new SesionService(repositorioSesiones);
         window.sesionesService = servicioSesiones;
         Alpine.data("listaSesiones", function () {
