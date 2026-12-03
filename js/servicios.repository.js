@@ -5,7 +5,7 @@ class ServiciosRepository extends Repository {
     }
 
     obtenerHeaders() {
-        const token = localStorage.getItem("token");
+        const token = obtenerToken();
         const headers = {
             "Content-Type": "application/json"
         };
