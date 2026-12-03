@@ -9,6 +9,13 @@ const usuarioSchema = new mongoose.Schema({ //aqui hago el contrato o esquema de
     maxlength: 100
   },
 
+  rut: {
+    type: String,
+    required: true,
+    trim: true,
+    match: /^[0-9]{7,8}-[0-9Kk]$/
+  },
+
   usuario: {
     type: String,
     required: true,

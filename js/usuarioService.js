@@ -8,6 +8,10 @@ class UsuarioService {
    }
 
    async registrar(usuario) {
+      if (typeof this.repositorio.registrar === "function") {
+         return await this.repositorio.registrar(usuario);
+      }
+
       let usuarios = await this.repositorio.listar();
       let usuarioExistente = usuarios.find(function (usuarioGuardado) {
          return usuarioGuardado.usuario === usuario.usuario;
@@ -30,6 +34,10 @@ class UsuarioService {
    }
 
    async iniciarSesion(nombreUsuario, contrasena) {
+      if (typeof this.repositorio.iniciarSesion === "function") {
+         return await this.repositorio.iniciarSesion(nombreUsuario, contrasena);
+      }
+
       let usuarios = await this.repositorio.listar();
       let usuarioEncontrado = usuarios.find(function (usuario) {
          return usuario.usuario === nombreUsuario && usuario.contrasena === contrasena;

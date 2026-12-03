@@ -1,49 +1,27 @@
 const express = require("express");
-const UsuarioService = require("../services/usuarioService");
 
-const router = express.Router();
-const authService = new UsuarioService();
+function crearAuthRouter(authService) {
+  const router = express.Router();
 
-router.post("/registro", async (req, res, next) => {
-  const { nombre, usuario, correo, contrasena } = req.body || {};
+  router.post("/registro", async (req, res, next) => {
+    try {
+      const usuarioCreado = await authService.registrar(req.body);
+      return res.status(201).json(usuarioCreado);
+    } catch (err) {
+      return next(err);
+    }
+  });
 
-  if (![nombre, usuario, correo, contrasena].every(
-    (valor) => typeof valor === "string" && valor.trim()
-  )) {
-    return res.status(400).json({ error: "Faltan datos obligatorios" });
-  }
+  router.post("/login", async (req, res, next) => {
+    try {
+      const resultado = await authService.login(req.body);
+      return res.status(200).json(resultado);
+    } catch (err) {
+      return next(err);
+    }
+  });
 
-  try {
-    const usuarioCreado = await authService.registrar({
-      nombre,
-      usuario,
-      correo,
-      contrasena,
-    });
-    return res.status(201).json(usuarioCreado);
-  } catch (err) {
-    return next(err);
-  }
-});
+  return router;
+}
 
-router.post("/login", async (req, res, next) => {
-  const { nombreUsuario, contrasena } = req.body || {};
-
-  if (
-    typeof nombreUsuario !== "string" ||
-    !nombreUsuario.trim() ||
-    typeof contrasena !== "string" ||
-    !contrasena
-  ) {
-    return res.status(400).json({ error: "Faltan datos obligatorios" });
-  }
-
-  try {
-    const resultado = await authService.login(nombreUsuario, contrasena);
-    return res.status(200).json(resultado);
-  } catch (err) {
-    return next(err);
-  }
-});
-
-module.exports = router;
+module.exports = crearAuthRouter;

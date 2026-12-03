@@ -1,7 +1,9 @@
 const express = require("express");
 const logger = require("./src/middleware/logger");
 const errorHandler = require("./src/middleware/errorHandler");
-const authRoutes = require("./src/routes/authRoutes");
+const usuarioRepository = require("./src/repositories/usuarioRepository");
+const UsuarioService = require("./src/services/usuarioService");
+const crearAuthRouter = require("./src/routes/authRoutes");
 let authMiddleware = require("./src/middleware/authMiddleware");
 let ClienteRepositoryMongo = require("./src/repositories/clienteRepositoryMongo");
 let ClienteService = require("./src/services/clienteService");
@@ -19,7 +21,8 @@ app.get("/api", (req, res) => {
   res.json({ message: "CyberNet API" });
 });
 
-app.use("/api/auth", authRoutes);
+const usuarioService = new UsuarioService(usuarioRepository);
+app.use("/api/auth", crearAuthRouter(usuarioService));
 
 let clienteRepo = new ClienteRepositoryMongo();
 let clienteService = new ClienteService(clienteRepo);
