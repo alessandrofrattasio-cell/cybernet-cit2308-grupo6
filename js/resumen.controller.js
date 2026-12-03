@@ -1,5 +1,5 @@
 document.addEventListener('alpine:init', () => {
-    Alpine.data('resumenController', (_sesionesService) => ({
+    Alpine.data('resumenController', (sesionesService) => ({
         resumen: null,
         estado: 'cargando',
 
@@ -10,15 +10,7 @@ document.addEventListener('alpine:init', () => {
         async cargarResumen() {
             this.estado = 'cargando';
             try {
-                const token = obtenerToken();
-                const respuesta = await fetch('/api/resumen', {
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-                });
-                const datos = await respuesta.json().catch(() => null);
-                if (!respuesta.ok) {
-                    throw new Error((datos && datos.error) || 'Error al cargar el resumen');
-                }
-                this.resumen = datos;
+                this.resumen = await sesionesService.obtenerResumenDiario();
                 this.estado = !this.resumen ? 'vacio' : 'normal';
             } catch (error) {
                 this.estado = 'error';
