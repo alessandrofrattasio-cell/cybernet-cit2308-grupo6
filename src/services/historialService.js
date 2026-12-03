@@ -1,5 +1,3 @@
-const mongoose = require("mongoose");
-
 function crearError(mensaje, status) {
   const error = new Error(mensaje);
   error.status = status;
@@ -34,7 +32,8 @@ class HistorialService {
       throw crearError("Usuario no autenticado", 401);
     }
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+    const formatoId = /^[0-9a-fA-F]{24}$/;
+    if (!formatoId.test(String(id))) {
       throw crearError("El ID de la sesión no es válido", 400);
     }
 
