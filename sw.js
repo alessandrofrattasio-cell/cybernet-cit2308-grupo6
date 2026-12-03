@@ -1,4 +1,4 @@
-const CACHE_NAME = "cybernet-shell-v4";
+const CACHE_NAME = "cybernet-shell-v6";
 const ALPINE_URL = "https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js";
 const ARCHIVOS = [
 "./login.html",
@@ -34,6 +34,9 @@ const ARCHIVOS = [
    "./js/historial.controller.js",
    "./js/resumen.controller.js",
    "./js/app.js",
+   "./js/authSession.js",
+   "./js/apiRequest.js",
+   "./js/usuarioApiRepository.js",
    "./js/conexionController.js",
    "./js/registrarServiceWorker.js"
 ];

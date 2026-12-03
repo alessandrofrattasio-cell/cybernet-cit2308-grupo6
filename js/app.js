@@ -7,7 +7,7 @@ document.addEventListener("alpine:init", () => {
     }
     
     if (typeof LocalStorageClienteRepository !== "undefined") {
-        let repositorioClientes = new LocalStorageClienteRepository();
+        let repositorioClientes = new ApiClienteRepository();
         let servicioClientes = new ClienteService(repositorioClientes);
         Alpine.data("formularioCliente", function () {
             return formularioClienteController(servicioClientes);
@@ -18,7 +18,7 @@ document.addEventListener("alpine:init", () => {
     }
 
     if (typeof LocalStorageSesionRepository !== "undefined") {
-        let repositorioSesiones = new LocalStorageSesionRepository();
+        let repositorioSesiones = new ApiSesionRepository();
         let servicioSesiones = new SesionService(repositorioSesiones);
         window.sesionesService = servicioSesiones;
         Alpine.data("listaSesiones", function () {
@@ -32,15 +32,24 @@ document.addEventListener("alpine:init", () => {
         registrarComputadores(Alpine, servicioComputadores);
     }
 
-    if (typeof LocalStorageUsuarioRepository !== "undefined") {
-        let repositorioUsuarios = new LocalStorageUsuarioRepository();
-      let servicioUsuarios = new UsuarioService(repositorioUsuarios);
-        Alpine.data("formularioRegistroUsuarios", function () {
-            return crearFormularioRegistroUsuarios(servicioUsuarios);
-        });
-        Alpine.data("formularioLoginUsuarios", function () {
-            return crearFormularioLoginUsuarios(servicioUsuarios);
-        });
+    if (typeof UsuarioService !== "undefined") {
+        let repositorioUsuarios;
+
+        if (typeof UsuarioApiRepository !== "undefined") {
+           repositorioUsuarios = new UsuarioApiRepository();
+        } else if (typeof LocalStorageUsuarioRepository !== "undefined") {
+           repositorioUsuarios = new LocalStorageUsuarioRepository();
+        }
+
+        if (repositorioUsuarios) {
+            let servicioUsuarios = new UsuarioService(repositorioUsuarios);
+            Alpine.data("formularioRegistroUsuarios", function () {
+                return crearFormularioRegistroUsuarios(servicioUsuarios);
+            });
+            Alpine.data("formularioLoginUsuarios", function () {
+                return crearFormularioLoginUsuarios(servicioUsuarios);
+            });
+        }
     }
 
     if (typeof crearEstadoConexion !== "undefined") {
