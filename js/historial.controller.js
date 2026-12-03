@@ -1,5 +1,5 @@
 document.addEventListener('alpine:init', () => {
-    Alpine.data('historialController', (sesionesService) => ({
+    Alpine.data('historialController', (_sesionesService) => ({
         sesiones: [],
         estado: 'cargando',
 
@@ -10,7 +10,15 @@ document.addEventListener('alpine:init', () => {
         async cargarDatos() {
             this.estado = 'cargando';
             try {
-                this.sesiones = await sesionesService.obtenerHistorial();
+                const token = obtenerToken();
+                const respuesta = await fetch('/api/historial', {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                const datos = await respuesta.json().catch(() => null);
+                if (!respuesta.ok) {
+                    throw new Error((datos && datos.error) || 'Error al cargar el historial');
+                }
+                this.sesiones = Array.isArray(datos) ? datos : [];
                 this.estado = this.sesiones.length === 0 ? 'vacio' : 'normal';
             } catch (error) {
                 this.estado = 'error';
