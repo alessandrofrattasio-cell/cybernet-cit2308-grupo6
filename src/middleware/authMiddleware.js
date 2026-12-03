@@ -1,10 +1,11 @@
 const jwt = require("jsonwebtoken");
+const ErrorApp = require("../errors/ErrorApp");
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Token no proporcionado" });
+    return next(new ErrorApp("Token no proporcionado", 401));
   }
 
   const token = authHeader.split(" ")[1];
@@ -12,14 +13,14 @@ function authMiddleware(req, res, next) {
 
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({ error: "Token inválido o expirado" });
+  } catch {
+    return next(new ErrorApp("Token inválido o expirado", 401));
   }
 
   const userId = payload.id || payload._id || payload.sub;
 
   if (!userId) {
-    return res.status(401).json({ error: "Token sin identificador de usuario" });
+    return next(new ErrorApp("Token sin identificador de usuario", 401));
   }
 
   req.usuario = {
