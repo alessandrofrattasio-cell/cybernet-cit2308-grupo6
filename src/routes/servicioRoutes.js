@@ -22,7 +22,7 @@ function crearServicioRoutes(servicioService) {
   router.post("/", async (req, res) => {
     const usuarioId = obtenerUsuarioId(req);
     const nuevoServicio = await servicioService.agregarServicio(req.body, usuarioId);
-    res.status(201).json(nuevoServicio);
+    res.status(201).location("/api/servicios/" + nuevoServicio.id).json(nuevoServicio);
   });
 
   router.put("/:id", async (req, res) => {
@@ -47,8 +47,8 @@ function crearServicioRoutes(servicioService) {
 
   router.delete("/:id", async (req, res) => {
     const usuarioId = obtenerUsuarioId(req);
-    const eliminado = await servicioService.borrarServicio(req.params.id, usuarioId);
-    res.json(eliminado);
+    await servicioService.borrarServicio(req.params.id, usuarioId);
+    res.status(204).send();
   });
 
   return router;
