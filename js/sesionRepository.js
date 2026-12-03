@@ -74,4 +74,14 @@ class ApiSesionRepository extends Repository {
         let respuesta = await fetch(this.baseUrl, { method: "POST", headers: this.cabeceras(), body: JSON.stringify(sesion) });
         return await this.responder(respuesta);
     }
+
+    async editar(sesion) {
+        let respuesta = await fetch(this.baseUrl + "/" + sesion.id, { method: "PATCH", headers: this.cabeceras(), body: JSON.stringify({ estado: sesion.estado }) });
+        return await this.responder(respuesta);
+    }
+
+    async eliminar(id) {
+        let respuesta = await fetch(this.baseUrl + "/" + id, { method: "DELETE", headers: this.cabeceras() });
+        return await this.responder(respuesta);
+    }    
 }
