@@ -10,7 +10,7 @@ document.addEventListener('alpine:init', () => {
         async cargarDatos() {
             this.estado = 'cargando';
             try {
-                const token = localStorage.getItem('token');
+                const token = obtenerToken();
                 const respuesta = await fetch('/api/historial', {
                     headers: token ? { 'Authorization': `Bearer ${token}` } : {}
                 });
