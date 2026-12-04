@@ -1,10 +1,4 @@
-const mongoose = require("mongoose");
-
-function crearError(mensaje, status) {
-  const error = new Error(mensaje);
-  error.status = status;
-  return error;
-}
+const ErrorApp = require("../errors/ErrorApp");
 
 class ServicioService {
   constructor(repositorio) {
@@ -12,14 +6,15 @@ class ServicioService {
   }
 
   validarId(id) {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      throw crearError("El ID del servicio no es válido", 400);
+    const formatoId = /^[0-9a-fA-F]{24}$/;
+    if (!formatoId.test(String(id))) {
+      throw new ErrorApp("El ID del servicio no es válido", 400);
     }
   }
 
   validarDatosCompletos(datos) {
     if (!datos || typeof datos !== "object") {
-      throw crearError("Los datos del servicio son inválidos", 400);
+      throw new ErrorApp("Los datos del servicio son inválidos", 400);
     }
 
     const computador = typeof datos.computador === "string" ? datos.computador.trim() : "";
@@ -27,7 +22,7 @@ class ServicioService {
     const cantidad = Number(datos.cantidad);
 
     if (!computador || !servicio || !Number.isFinite(cantidad) || cantidad <= 0) {
-      throw crearError("Los datos del servicio son inválidos", 400);
+      throw new ErrorApp("Los datos del servicio son inválidos", 400);
     }
 
     return { computador, servicio, cantidad };
@@ -42,11 +37,11 @@ class ServicioService {
     const servicio = await this.repositorio.obtener(id);
 
     if (!servicio) {
-      throw crearError("Servicio no encontrado", 404);
+      throw new ErrorApp("Servicio no encontrado", 404);
     }
 
     if (usuarioId && servicio.usuarioId !== String(usuarioId)) {
-      throw crearError("No tienes permiso para acceder a este servicio", 403);
+      throw new ErrorApp("No tienes permiso para acceder a este servicio", 403);
     }
 
     return servicio;
@@ -54,7 +49,7 @@ class ServicioService {
 
   async agregarServicio(datos, usuarioId) {
     if (!usuarioId) {
-      throw crearError("Usuario no autenticado", 401);
+      throw new ErrorApp("Usuario no autenticado", 401);
     }
 
     const datosLimpios = this.validarDatosCompletos(datos);
@@ -78,7 +73,7 @@ class ServicioService {
     await this.obtenerServicioPorId(id, usuarioId);
 
     if (!datosActualizados || typeof datosActualizados !== "object") {
-      throw crearError("Los datos a actualizar son inválidos", 400);
+      throw new ErrorApp("Los datos a actualizar son inválidos", 400);
     }
 
     const cambios = {};
@@ -88,7 +83,7 @@ class ServicioService {
         ? datosActualizados.computador.trim()
         : "";
       if (!computador) {
-        throw crearError("El computador no puede estar vacío", 400);
+        throw new ErrorApp("El computador no puede estar vacío", 400);
       }
       cambios.computador = computador;
     }
@@ -98,7 +93,7 @@ class ServicioService {
         ? datosActualizados.servicio.trim()
         : "";
       if (!servicio) {
-        throw crearError("El nombre del servicio no puede estar vacío", 400);
+        throw new ErrorApp("El nombre del servicio no puede estar vacío", 400);
       }
       cambios.servicio = servicio;
     }
@@ -106,13 +101,13 @@ class ServicioService {
     if (datosActualizados.cantidad !== undefined) {
       const cantidad = Number(datosActualizados.cantidad);
       if (!Number.isFinite(cantidad) || cantidad <= 0) {
-        throw crearError("La cantidad debe ser un número mayor a 0", 400);
+        throw new ErrorApp("La cantidad debe ser un número mayor a 0", 400);
       }
       cambios.cantidad = cantidad;
     }
 
     if (Object.keys(cambios).length === 0) {
-      throw crearError("No se enviaron campos válidos para actualizar", 400);
+      throw new ErrorApp("No se enviaron campos válidos para actualizar", 400);
     }
 
     return await this.repositorio.actualizar(id, cambios);

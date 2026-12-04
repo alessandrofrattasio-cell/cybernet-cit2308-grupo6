@@ -1,10 +1,9 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const ErrorApp = require("../errors/ErrorApp");
-const defaultUsuarioRepository = require("../repositories/usuarioRepository");
 
 class UsuarioService {
-  constructor(usuarioRepository = defaultUsuarioRepository) {
+  constructor(usuarioRepository) {
     this.usuarioRepository = usuarioRepository;
   }
 
@@ -72,7 +71,7 @@ class UsuarioService {
     }
 
     const token = jwt.sign(
-      { id: usuario._id.toString(), rol: usuario.rol },
+      { id: usuario._id.toString() },
       process.env.JWT_SECRET,
       { expiresIn: "2h" }
     );
