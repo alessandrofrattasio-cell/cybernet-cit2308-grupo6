@@ -1,14 +1,10 @@
 const express = require("express");
 
-function obtenerUsuarioId(req) {
-  return req.usuario?.id || req.usuario?.usuarioId || req.usuarioId;
-}
-
 function crearHistorialRoutes(historialService) {
   const router = express.Router();
 
   router.get("/", async (req, res) => {
-    const usuarioId = obtenerUsuarioId(req);
+    const usuarioId = req.usuario.id;
     const historial = await historialService.obtenerHistorial(usuarioId, {
       computador: req.query.computador
     });
@@ -16,7 +12,7 @@ function crearHistorialRoutes(historialService) {
   });
 
   router.get("/:id", async (req, res) => {
-    const usuarioId = obtenerUsuarioId(req);
+    const usuarioId = req.usuario.id;
     const sesion = await historialService.obtenerSesionFinalizadaPorId(
       req.params.id,
       usuarioId
