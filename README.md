@@ -41,13 +41,63 @@ El repositorio incluye un archivo `.env.example` sin secretos con las variables 
 
 ## Catálogo de endpoints
 
-- **`POST /api/auth/registro`** (Público): registra un nuevo usuario con `nombre`, `rut`, `usuario`, `correo` y `contrasena` (hasheada). Responde `201` con los datos del usuario (sin contraseña), `400` ante datos inválidos o `409` si ya existe.
-- **`POST /api/auth/login`** (Público): autentica con `nombreUsuario` y `contrasena`. Responde `200` con el token `JWT` y datos básicos del usuario, o `401` ante credenciales inválidas.
-- **`GET /api/clientes`**, **`POST /api/clientes`**, **`GET /api/clientes/:id`**, **`PUT /api/clientes/:id`**, **`PATCH /api/clientes/:id`**, **`DELETE /api/clientes/:id`** (Requiere `Authorization: Bearer <token>`): gestión de clientes del usuario autenticado (`200`, `201` con `Location`, `204`, `400`, `401`, `403`, `404`).
-- **`GET /api/sesiones`**, **`POST /api/sesiones`**, **`PATCH /api/sesiones/:id`**, **`DELETE /api/sesiones/:id`** (Requiere `Authorization: Bearer <token>`): creación, listado, finalización y eliminación de sesiones (`200`, `201` con `Location`, `204`, `400`, `401`, `409`, `404`).
-- **`GET /api/servicios`**, **`POST /api/servicios`**, **`GET /api/servicios/:id`**, **`PATCH /api/servicios/:id`**, **`DELETE /api/servicios/:id`** (Requiere `Authorization: Bearer <token>`): gestión de servicios adicionales (`200`, `201`, `400`, `401`, `404`).
-- **`GET /api/historial`** (Requiere `Authorization: Bearer <token>`): consulta el historial de sesiones (`200`, `401`).
-- **`GET /api/resumen`** (Requiere `Authorization: Bearer <token>`): entrega el resumen de actividad y sesiones (`200`, `401`).
+Todas las rutas devuelven JSON. Todos los errores tienen la forma `{ "error": "mensaje" }`. Las rutas marcadas con **Token** requieren el header `Authorization: Bearer <token>` (el token se obtiene en el login) y solo operan sobre los datos del usuario autenticado.
+
+### Autenticación (público)
+
+| Método y URL | Cuerpo | Éxito | Errores |
+|---|---|---|---|
+| `POST /api/auth/registro` | `{ "nombre", "rut", "usuario", "correo", "contrasena" }` | `201` datos del usuario, sin contraseña | `400` datos inválidos, `409` correo o usuario ya existe |
+| `POST /api/auth/login` | `{ "nombreUsuario", "contrasena" }` (`nombreUsuario` puede ser el usuario o el correo) | `200` `{ "token", "usuario" }` | `400` faltan datos, `401` credenciales incorrectas |
+
+### Clientes (Token)
+
+| Método y URL | Cuerpo | Éxito | Errores |
+|---|---|---|---|
+| `GET /api/clientes` | no lleva | `200` lista de clientes del usuario | `401` |
+| `GET /api/clientes/:id` | no lleva | `200` cliente | `400` id mal formado, `401`, `403` cliente de otro usuario, `404` |
+| `POST /api/clientes` | `{ "nombre", "rut", "computador" }` | `201` cliente creado, header `Location` | `400` datos inválidos, `401`, `409` RUT duplicado |
+| `PUT /api/clientes/:id` | `{ "nombre", "rut", "computador" }` (reemplaza el cliente completo) | `200` cliente | `400`, `401`, `403`, `404`, `409` |
+| `PATCH /api/clientes/:id` | uno o más de `nombre`, `rut`, `computador` | `200` cliente | `400`, `401`, `403`, `404`, `409` |
+| `DELETE /api/clientes/:id` | no lleva | `204` sin contenido | `400`, `401`, `403`, `404` |
+
+### Sesiones (Token)
+
+| Método y URL | Cuerpo | Éxito | Errores |
+|---|---|---|---|
+| `GET /api/sesiones` | no lleva | `200` lista de sesiones del usuario | `401` |
+| `GET /api/sesiones/:id` | no lleva | `200` sesión | `400`, `401`, `403`, `404` |
+| `POST /api/sesiones` | `{ "clienteId" }` (el servidor pone hora de inicio, tarifa y estado `activa`) | `201` sesión creada, header `Location` | `400`, `401`, `403` cliente de otro usuario, `404` cliente no existe, `409` el computador ya tiene una sesión activa |
+| `PATCH /api/sesiones/:id` | `{ "estado": "finalizada" }` (el servidor calcula hora de fin y monto) | `200` sesión | `400`, `401`, `403`, `404`, `409` ya estaba finalizada |
+| `DELETE /api/sesiones/:id` | no lleva | `204` sin contenido | `400`, `401`, `403`, `404` |
+
+### Servicios adicionales (Token)
+
+| Método y URL | Cuerpo | Éxito | Errores |
+|---|---|---|---|
+| `GET /api/servicios` | no lleva | `200` lista | `401` |
+| `GET /api/servicios/:id` | no lleva | `200` servicio | `400`, `401`, `403`, `404` |
+| `POST /api/servicios` | `{ "computador", "servicio", "cantidad" }` | `201` servicio creado, header `Location` | `400`, `401` |
+| `PUT /api/servicios/:id` | `{ "computador", "servicio", "cantidad" }` (reemplaza el servicio completo) | `200` servicio | `400`, `401`, `403`, `404` |
+| `PATCH /api/servicios/:id` | uno o más de `computador`, `servicio`, `cantidad` | `200` servicio | `400`, `401`, `403`, `404` |
+| `DELETE /api/servicios/:id` | no lleva | `204` sin contenido | `400`, `401`, `403`, `404` |
+
+### Historial y resumen (Token, solo lectura)
+
+| Método y URL | Cuerpo | Éxito | Errores |
+|---|---|---|---|
+| `GET /api/historial` | no lleva (opcional `?computador=PC 01` para filtrar) | `200` lista de sesiones finalizadas | `401` |
+| `GET /api/historial/:id` | no lleva | `200` sesión finalizada | `400`, `401`, `403`, `404` |
+| `GET /api/resumen` | no lleva (opcional `?fecha=YYYY-MM-DD`, por defecto hoy) | `200` `{ "totalSesiones", "totalDinero", "equiposUtilizados" }`, o `null` si no hubo sesiones ese día | `400` fecha inválida, `401` |
+
+### Códigos de error comunes
+
+- `400`: datos inválidos, campos vacíos, id mal formado o JSON mal formado.
+- `401`: falta el token, es inválido o está vencido.
+- `403`: el recurso pertenece a otro usuario.
+- `404`: el recurso no existe.
+- `409`: dato duplicado o conflicto con una regla de negocio.
+- `500`: error interno (sin detalles técnicos en la respuesta).
 
 ## Diagrama de arquitectura
 
@@ -90,4 +140,4 @@ Archivos que usan todos los dominios:
 
 ## Video de presentación
 
-- Link del video:
+- Link del video: PEGAR_AQUI_EL_LINK
