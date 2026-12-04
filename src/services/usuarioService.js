@@ -71,7 +71,7 @@ class UsuarioService {
     }
 
     const token = jwt.sign(
-      { id: usuario._id.toString(), rol: usuario.rol },
+      { id: usuario._id.toString() },
       process.env.JWT_SECRET,
       { expiresIn: "2h" }
     );

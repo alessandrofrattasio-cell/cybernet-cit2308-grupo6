@@ -41,11 +41,6 @@ const usuarioSchema = new mongoose.Schema({ //aqui hago el contrato o esquema de
     minlength: 6
   },
 
-  rol: {
-    type: String,
-    enum: ["usuario", "administrador"],
-    default: "usuario"
-  }
 });
 
 module.exports = mongoose.model("Usuario", usuarioSchema); // aqui creo el el modelo de usuario y lo exporto para poder usarlo.

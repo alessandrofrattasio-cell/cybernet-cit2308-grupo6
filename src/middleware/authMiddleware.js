@@ -17,16 +17,13 @@ function authMiddleware(req, res, next) {
     return next(new ErrorApp("Token inválido o expirado", 401));
   }
 
-  const userId = payload.id || payload._id || payload.sub;
+  const userId = payload.id;
 
   if (!userId) {
     return next(new ErrorApp("Token sin identificador de usuario", 401));
   }
 
-  req.usuario = {
-    id: userId,
-    rol: payload.rol,
-  };
+  req.usuario = { id: userId };
 
   return next();
 }
